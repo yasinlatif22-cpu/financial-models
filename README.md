@@ -1,6 +1,14 @@
+<p align="center">
+  <img src="images/hero.gif" width="100%" alt="Animated drafting-sheet banner: what is $359 pricing in? Base case $319.36 (-11.1%); the market needs terminal growth of about 3.7% or a 69.0% margin, beside a rotating 3D surface of implied price over WACC and terminal growth cut by a plane at the market price.">
+</p>
+
 # Financial Models
 
 Valuation models built in Excel.
+
+| Model | Base case | Reverse DCF | Biggest lever |
+|---|---|---|---|
+| **Visa (V) DCF v1.0**, valued 9/30/2026 | **$319.36** vs $359.33 market (-11.1%) | Price needs g ≈ **3.7%** (model 3.0%) or a **69.0%** reported margin (FY26A 61.2%) | Beta window: 2-yr beta gives **$443.43** (+23.4%) |
 
 ## Visa Inc. (V): Discounted Cash Flow
 
@@ -16,6 +24,10 @@ Valuation models built in Excel.
 |---|---|---|---|---|
 | 5-year weekly (base case) | 0.80 | 8.49% | **$319.36** | -11.1% |
 | 2-year weekly | 0.42 | 6.96% | **$443.43** | +23.4% |
+
+![Sheet 01: 3D surface of implied share price over the WACC by terminal-growth sensitivity grid, cut by a coral plane at the $359.33 market price; the coral intersection line marks where the model matches the market, at about 3.7% terminal growth for the base WACC.](images/price_surface.png)
+
+![Sheet 02: 3D bars of Visa's reported operating margin, FY2021A to FY2026A, and the base-case forecast to FY2031E, all below a coral plane at the 69.0% margin the market price implies.](images/margins.png)
 
 ![Screenshot of the Summary tab of V_DCF_Model.xlsx showing the reverse DCF question, implied terminal growth and margin, the $319.36 base case, and the beta sensitivity table.](images/summary-tab.png)
 
@@ -46,6 +58,8 @@ The reference rows are a deliberate point, not a hedge: Visa and Mastercard both
 
 ### Bull / base / bear
 
+![Sheet 03: 3D columns of implied price for bear $292, base $319, bull $349, 2-year beta $443, and the Mastercard and Visa multiple references $430 and $446, against a coral plane at the $359.33 market price.](images/valuation_field.png)
+
 Same engine as the base case (see "How it is built"), scaled from it -- not a shortcut formula.
 
 | Case | Implied price |
@@ -67,6 +81,10 @@ Seven tabs: Summary, Assumptions, Historicals, Projections, DCF, WACC, Sensitivi
 - WACC of 8.49%: risk-free rate 5.29% (10-year Treasury, 9/30/2026, FRED), equity risk premium 4.14% (Damodaran, 2026-09-01 estimate), beta 0.80 (Yahoo Finance weekly returns, 5-year window -- see the beta sensitivity above), credit spread 0.625% (approximate -- see `CHANGELOG.md`).
 - All three sensitivity tables are live formulas, not a frozen Excel Data Table: WACC vs. terminal growth, WACC vs. exit multiple, and a growth(CAGR) vs. margin grid.
 - Bull and bear cases run on the *same* glide-path engine as the base case (duplicated Projections columns with shifted growth/margin inputs, not a simplified formula) -- they differ from the base case only in assumptions, not mechanics.
+
+### Figures
+
+`python make_figures.py` rebuilds every image in `images/` from the cached values in `V_DCF_Model.xlsx` (needs `openpyxl`, `matplotlib`, `numpy`, `Pillow`). After changing inputs, open and save the workbook in Excel first so the cached values are current.
 
 ### Known issues (still open)
 
