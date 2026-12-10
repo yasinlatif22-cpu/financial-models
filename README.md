@@ -68,6 +68,44 @@ Same engine as the base case (see "How it is built"), scaled from it -- not a sh
 | **Base (actual glide path)** | **$319.36** |
 | Bull (growth and margin both +150bp vs. base, every forecast year) | $348.71 |
 
+### Mine vs. consensus (snapshot 2026-12-10)
+
+The model is valued at 9/30/2026. This section compares it with what the market and the Street said on 12/10/2026, without changing the model. `python analysis/consensus_check.py` reproduces every number here; it first re-derives the workbook's $319.36 in Python and stops if it does not match.
+
+![Sheet C1: 3D columns comparing this model's cases (bear $292 to 5-year fade $350) with 38 analysts' price targets ($358 low, $458 mean, $500 high), cut by planes at the $359.33 valuation-date price and the $430.51 live price.](images/consensus_price_field.png)
+
+- **Every case here sits below the lowest analyst target ($358).** Visa closed at **$430.51** on 12/10/2026, up 20% since the valuation date. The 38-analyst mean target is **$458.29**.
+- **The business forecast is not where the model and the market disagree.** Consensus FY2027 and FY2028 revenue is within 1% of this model. Plugging consensus growth into the model moves the value by under $3 (to $322.00).
+
+![Sheet C2: this model's revenue, EPS, WACC and terminal growth as a percentage of consensus or market-implied values. Revenue and EPS are 96-100%, WACC 120%, terminal growth 65%.](images/consensus_disagreement.png)
+
+- **The discount rate is where they disagree.** Inside this model, the live price needs a WACC of about **7.1%** (model 8.49%) or terminal growth of about **4.6%** (model 3.0%).
+
+![Sheet C3: Visa beta comparison. The 0.42 two-year beta used above against 0.77 measured on the same window, with a rolling two-year beta line between 0.63 and 0.94 since 2023.](images/consensus_beta_audit.png)
+
+- **Audit note on beta (open).** I recomputed Visa's 2-year weekly beta against SPY from Yahoo adjusted closes for the window ending 9/28/2026 and got **0.77**, not 0.42. The rolling 2-year beta has stayed between 0.63 and 0.94 since 2023; a 1-year window gives 0.50. The 5-year figure (0.80) reproduces. If 0.77 is right, the beta sensitivity above becomes $327 vs $319, and beta no longer flips the conclusion. Re-check the 2-year series and its date alignment before relying on the $443.43 case.
+
+![Sheet C4: 3D histogram of 20,000 Monte Carlo values with a median of about $345, and planes at the valuation-date price, live price and mean analyst target.](images/consensus_monte_carlo.png)
+
+- **The growth path matters more than any single input.** Growth falls straight from 8.0% in FY2031E to 3.0% forever. Fading it linearly over five more years gives **$349.68**, close to the 9/30 price. A Monte Carlo over beta, ERP, terminal growth, the growth path and margin, using that fade, has a median of **$345** (5th-95th percentile $287-$418). 35% of draws clear the 9/30 price and 3% clear the live price. Draw assumptions: beta N(0.78,0.07); ERP U(3.75%,5.0%); terminal g N(3.0%,0.4%) capped 4.2%; growth shift N(0,1pt); margin shift N(0,1.5pt); 5-year fade; 20,000 draws.
+- **A prediction-market weight.** On 12/10/2026, Kalshi priced a 31% chance of a 2027 US recession. A FY2020-style scenario (revenue -5%, then +12%, margin -2 points) is worth $267. Weighting it by that probability gives **$303**.
+
+![Sheet C5: client incentives as a share of Visa's gross revenue rising from 18.4% in FY2016 to 28.5% in FY2026.](images/consensus_incentives.png)
+
+- **A trade-off the model cannot see.** Client incentives rose from 18.4% to 28.5% of gross revenue over FY2016-FY2026. Over FY2020-FY2026, net revenue per dollar of payments volume also rose, from 24.8 to 29.3 bps. Forecasting gross revenue and incentives separately would make that trade-off explicit.
+
+![Sheet C6: stacked 3D bars of fund-letter stances on Visa by year, 2020-2026, mostly bullish.](images/consensus_smart_money.png)
+
+- **Most professional investors take the other side.** 69 of 75 fund-letter theses on Visa from 2026 Q2-Q4 are bullish, and several call it attractive at 22-24x forward earnings. The model's -11% is a minority view, and it rests on the discount rate, not on the business.
+
+Sources, all observed 2026-12-10 and saved in `data/`:
+
+- Yahoo Finance: price, targets, consensus revenue and EPS, and weekly prices for beta.
+- Fiscal.ai: Visa segment and KPI data from the 10-K, and fund-letter theses.
+- Kalshi: the 2027 recession market.
+
+These are snapshot figures and will go stale. Re-pull the data and rerun the script to refresh them.
+
 ### How it is built
 
 Seven tabs: Summary, Assumptions, Historicals, Projections, DCF, WACC, Sensitivity.
@@ -84,7 +122,7 @@ Seven tabs: Summary, Assumptions, Historicals, Projections, DCF, WACC, Sensitivi
 
 ### Figures
 
-`python make_figures.py` rebuilds every image in `images/` from the cached values in `V_DCF_Model.xlsx` (needs `openpyxl`, `matplotlib`, `numpy`, `Pillow`). After changing inputs, open and save the workbook in Excel first so the cached values are current.
+`python make_figures.py` rebuilds every image in `images/` from the cached values in `V_DCF_Model.xlsx` (needs `openpyxl`, `matplotlib`, `numpy`, `Pillow`). The six consensus sheets (C1-C6) also read `data/consensus_results.json`; regenerate it with `python analysis/consensus_check.py` (needs `scipy`). After changing inputs, open and save the workbook in Excel first so the cached values are current.
 
 ### Known issues (still open)
 
